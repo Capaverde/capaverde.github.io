@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09020f">
+<title>VORTEX — Sensory Flow</title>
+<style>
+:root{color-scheme:dark;--accent:#ff4b9a;--glow:#b42cff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 45%,#210b2b 0%,#0b0612 48%,#05030a 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+main{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;position:relative;isolation:isolate}
+header{z-index:2;text-align:center;padding:24px 16px 4px}
+h1{font-size:clamp(1.25rem,4vw,2rem);letter-spacing:.42em;margin:0 0 7px;font-weight:650}
+.subtitle{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#bba9c8}
+.stage{position:relative;display:grid;place-items:center;min-height:0}
+canvas{width:min(94vw,780px);height:min(70vh,780px);display:block;filter:drop-shadow(0 0 35px #a21a8b44);touch-action:pan-y}
+.center-label{position:absolute;text-align:center;pointer-events:none;text-shadow:0 0 18px #ff4b9a99}
+.center-label strong{display:block;font-size:clamp(.7rem,2vw,.95rem);letter-spacing:.35em;font-weight:500}
+.center-label span{display:block;margin-top:8px;font-size:.62rem;letter-spacing:.18em;color:#d8b8d4}
+.panel{z-index:2;width:min(92vw,650px);margin:0 auto 22px;padding:17px 20px 16px;border:1px solid #ffffff1c;border-radius:20px;background:#100918bb;backdrop-filter:blur(18px);box-shadow:0 15px 55px #0008}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:end}
+label{display:block;color:#d8c4db;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
+input[type=range]{width:100%;accent-color:var(--accent);margin:12px 0 2px}
+.value{float:right;color:#fff;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:15px}
+button{border:1px solid #ff8bc355;background:linear-gradient(135deg,#e83b89,#7926a8);color:white;border-radius:999px;padding:10px 22px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 25px #d62e8740}
+button.secondary{background:#ffffff0b;border-color:#ffffff2a;box-shadow:none}
+button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:4px}
+footer{text-align:center;color:#88788f;font-size:.62rem;letter-spacing:.08em;padding:0 12px 14px}
+@media(max-width:520px){.controls{grid-template-columns:1fr 1fr}.controls label:last-child{grid-column:1/-1}.panel{padding:15px}.stage canvas{height:67vh}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>VORTEX</h1><div class="subtitle">Sensory flow · visual meditation</div></header>
+<section class="stage" aria-label="Animated hypnotic vortex">
+<canvas id="vortex" aria-label="A slowly rotating luminous spiral vortex"></canvas>
+<div style="display: none;" class="center-label"><strong>LET GO</strong><span>FOLLOW THE FLOW</span></div>
+</section>
+<section class="panel" aria-label="Vortex controls">
+<div class="controls">
+<label>Pulse <output class="value" id="pulseVal">55%</output><input id="pulse" type="range" min="0" max="100" value="55"></label>
+<label>Rotation <output class="value" id="speedVal">45%</output><input id="speed" type="range" min="0" max="100" value="45"></label>
+<label>Intensity <output class="value" id="intVal">70%</output><input id="intensity" type="range" min="10" max="100" value="70"></label>
+</div>
+<div class="actions"><button id="toggle">Pause</button><button class="secondary" id="mode">Shift palette</button></div>
+</section>
+<footer>ABSTRACT VISUAL EXPERIENCE · TAKE A BREAK IF YOU FEEL DIZZY</footer>
+</main>
+<script>
+const canvas=document.getElementById('vortex'),ctx=canvas.getContext('2d');
+const pulse=document.getElementById('pulse'),speed=document.getElementById('speed'),intensity=document.getElementById('intensity');
+let running=true,phase=0,palette=0,last=0;
+const palettes=[[330,285,195],[12,345,275],[185,225,300],[42,320,255]];
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+function draw(t){
+ requestAnimationFrame(draw);if(!running)return;
+ const dt=Math.min((t-last)/1000||.016,.05);last=t;
+ const w=canvas.clientWidth,h=canvas.clientHeight,cx=w/2,cy=h/2,R=Math.min(w,h)*.46;
+ const p=+pulse.value/100,s=+speed.value/100,I=+intensity.value/100;
+ phase+=dt*(.18+s*1.35);
+ ctx.clearRect(0,0,w,h);
+ const beat=1+Math.sin(t*.001*(.8+p*1.8))*.025*p;
+ const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*1.2);
+ bg.addColorStop(0,'rgba(255,80,180,.11)');bg.addColorStop(.45,'rgba(110,30,145,.07)');bg.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ // Concentric, breathing rings
+ for(let j=0;j<13;j++){
+  const rr=R*(.13+j*.067)*beat;
+  ctx.beginPath();ctx.arc(cx,cy,rr,0,Math.PI*2);
+  ctx.strokeStyle=`hsla(${palettes[palette][j%3]},85%,65%,${(.06+I*.09)*(1-j/18)})`;
+  ctx.lineWidth=1.1+j*.035;ctx.stroke();
+ }
+ // Spiral arms made from flowing luminous particles
+ const arms=5,steps=1050;
+ for(let a=0;a<arms;a++){
+  ctx.beginPath();
+  for(let i=0;i<steps;i++){
+   const q=i/(steps-1),ang=q*Math.PI*8.2+phase*(a%2?-.8:1)+a*Math.PI*2/arms;
+   const rad=(q*R*.93+R*.035)*beat;
+   const x=cx+Math.cos(ang)*rad,y=cy+Math.sin(ang)*rad;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  const hue=palettes[palette][a%3];
+  ctx.strokeStyle=`hsla(${hue},100%,${61+I*12}%,${.18+I*.48})`;
+  ctx.lineWidth=1.1+I*1.5;ctx.shadowBlur=12+I*22;ctx.shadowColor=`hsla(${hue},100%,60%,.8)`;ctx.stroke();
+ }
+ ctx.shadowBlur=0;
+ // Soft luminous core
+/* const core=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.16*beat);
+ core.addColorStop(0,`rgba(255,225,250,${.28+I*.35})`);core.addColorStop(.35,`hsla(${palettes[palette][0]},100%,70%,${.22+I*.3})`);core.addColorStop(1,'rgba(120,20,150,0)');
+ ctx.fillStyle=core;ctx.beginPath();ctx.arc(cx,cy,R*.18*beat,0,Math.PI*2);ctx.fill();
+*/
+// Powerful luminous core 
+const core = ctx.createRadialGradient(cx,cy,0,cx,cy,R*.32*beat); 
+core.addColorStop(0, `rgba(255,255,255,${.95})`); 
+core.addColorStop(.12, `rgba(255,225,255,${.95})`); 
+core.addColorStop(.30, `hsla(${palettes[palette][0]},100%,80%,${.85})`); 
+core.addColorStop(.60, `hsla(${palettes[palette][1]},100%,65%,${.45})`); 
+core.addColorStop(1, 'rgba(120,20,150,0)'); 
+ctx.save(); 
+ctx.shadowBlur = 55; 
+ctx.shadowColor = `hsla(${palettes[palette][0]},100%,75%,1)`; 
+ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx,cy,R*.34*beat,0,Math.PI*2); ctx.fill(); ctx.restore();
+}
+requestAnimationFrame(draw);
+function bind(el,out){el.addEventListener('input',()=>out.textContent=el.value+'%')}
+bind(pulse,document.getElementById('pulseVal'));bind(speed,document.getElementById('speedVal'));bind(intensity,document.getElementById('intVal'));
+document.getElementById('toggle').onclick=e=>{running=!running;e.target.textContent=running?'Pause':'Resume';if(running)last=0};
+document.getElementById('mode').onclick=()=>{palette=(palette+1)%palettes.length};
+</script>
+</body>
+</html>
