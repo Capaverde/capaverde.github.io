@@ -53,7 +53,7 @@ footer{text-align:center;color:#88788f;font-size:.62rem;letter-spacing:.08em;pad
 const canvas=document.getElementById('vortex'),ctx=canvas.getContext('2d');
 const pulse=document.getElementById('pulse'),speed=document.getElementById('speed'),intensity=document.getElementById('intensity');
 let running=true,phase=0,palette=0,last=0;
-const palettes=[[330,285,195],[12,345,275],[185,225,300],[42,320,255]];
+const palettes=[[12,345,275],[0,315,265],[24,350,290],[42,320,255]];
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(resize).observe(canvas);resize();
 function draw(t){
